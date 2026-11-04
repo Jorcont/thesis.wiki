@@ -25,6 +25,8 @@ def __post_init__(self) -> None:
         ...
     else:
         raise ValueError(f"Unknown model name: {self.name}")
+```python
+
 
 **Three steps to add a component** (same for every config class):
 

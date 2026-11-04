@@ -233,26 +233,6 @@ hidden_size % num_heads == 0
 
 The `hidden_size` must be divisible by `num_heads`.
 
-#### 4.3 TCNRegressor
-
-A Temporal Convolutional Network with dilated convolutions.
-
-- **Body:** Non-causal dilated TCN.
-- **Head:** Interpolation to the forecast horizon.
-- **Padding:** Symmetric padding.
-- **Kernel constraint:** `kernel_size` must be odd.
-
-The model also warns when its receptive field is smaller than `look_back`.
-
-#### 4.4 PF_TFT
-
-A wrapper around the `pytorch_forecasting` Temporal Fusion Transformer.
-
-- Uses the `PlainTFT` wrapper.
-- Instantiated using `from_dataset()`.
-- Uses a minimal dataset schema defined in `PF_TFTConfig`.
-- Expects dictionary inputs in PyTorch Forecasting format instead of standard tensors.
-
 ### Checklist: Adding a New Regression Model
 
 1. Subclass `nn.Module`.
@@ -370,17 +350,6 @@ SupervisedLearningSamplerConfig
 | `num_workers` | Number of DataLoader workers |
 | `dataset_class` | Dataset class injected automatically from `data_config` |
 
-### Special Values
-
-For validation and testing:
-
-```python
-N_val = -1
-N_test = -1
-```
-
-A value of `-1` indicates that all available tasks should be used.
-
 ### Dataset Splits
 
 The `splits` parameter can be defined as:
@@ -441,172 +410,9 @@ Model
   ↓
 Loss
 ```
-
-> [!CAUTION]
-> If a component calls `SomeConfig.get_config()` before the corresponding configuration instance has been created, the method returns `None`.
->
-> Therefore, the initialization order in `configs.py` must be preserved.
-
 ---
 
-## 8. Worked Example: Adding a GRURegressor
-
-This example demonstrates how to add a new GRU-based regression model to the pipeline.
-
-The implementation requires four steps:
-
-1. Implement the model.
-2. Create its sub-configuration.
-3. Register it in `ModelConfig`.
-4. Select it in YAML.
-
-### Step 1: Implement the Model
-
-**File:** `models/RegressionModels.py`
-
-```python
-import torch
-import torch.nn as nn
-
-
-class GRURegressor(nn.Module):
-    def __init__(self, config: dict):
-        super().__init__()
-
-        self.features = nn.GRU(
-            input_size=config["input_size"],
-            hidden_size=config["hidden_size"],
-            batch_first=True
-        )
-
-        self.fc = nn.Linear(
-            config["hidden_size"],
-            config["output_size"]
-        )
-
-        self.head = self.fc
-        self.look_ahead = config["look_ahead"]
-
-    def forward(self, x):
-        # x: [B, look_back, input_size]
-
-        out, _ = self.features(x)
-
-        # out: [B, look_back, hidden_size]
-        out = out[:, -self.look_ahead:, :]
-
-        return self.head(out)
-```
-
-**Architecture:**
-
-```text
-Input Sequence
-      │
-      ▼
-  GRU Encoder
-  (self.features)
-      │
-      ▼
-Last look_ahead Steps
-      │
-      ▼
-  Linear Head
-  (self.head)
-      │
-      ▼
-   Prediction
-```
-
-The `self.features` attribute contains the GRU encoder, while `self.head` contains the linear projection.
-
-This separation supports ANIL adaptation.
-
-> [!NOTE]
-> This example assumes `look_back >= look_ahead`. If the forecast horizon is longer than the input sequence, the implementation must be modified to generate the required number of future steps.
-
-### Step 2: Create the Sub-Configuration
-
-**File:** `conf/model_configs.py`
-
-```python
-from dataclasses import dataclass
-
-
-@dataclass
-class GRURegressorConfig:
-    input_size: int = 13
-    hidden_size: int = 64
-    output_size: int = 1
-    look_ahead: int = 96
-```
-
-The dataclass defines the model's configurable parameters and their default values.
-
-### Step 3: Register the Model
-
-**File:** `conf/model_configs.py`
-
-First, add the model name to the `Literal` declaration:
-
-```python
-name: Literal[
-    ...,
-    "GRURegressor",
-    ...
-]
-```
-
-Then add the initialization branch to `ModelConfig.__post_init__`:
-
-```python
-elif self.name == "GRURegressor":
-    from models.RegressionModels import GRURegressor
-    from dataclasses import asdict
-
-    self.config = asdict(
-        GRURegressorConfig(**self.config)
-    )
-
-    self.model = GRURegressor(self.config)
-```
-
-This branch:
-
-1. Imports the model implementation.
-2. Validates the supplied configuration using `GRURegressorConfig`.
-3. Converts the dataclass to a dictionary.
-4. Instantiates `GRURegressor`.
-
-### Step 4: Use the Model in YAML
-
-```yaml
-model_config:
-  name: GRURegressor
-  config:
-    hidden_size: 128
-```
-
-The pipeline will instantiate the GRU model with:
-
-```python
-{
-    "input_size": 13,
-    "hidden_size": 128,
-    "output_size": 1,
-    "look_ahead": 96
-}
-```
-
-Parameters omitted from YAML use the defaults defined in `GRURegressorConfig`.
-
-If YAML contains an unknown parameter, the dataclass initialization raises a `TypeError`.
-
-This provides a basic mechanism for detecting configuration typos.
-
----
-
-## 9. Summary
+## 8. Summary
 
 The pipeline uses a configuration-based architecture that makes it possible to exchange datasets, samplers, models, losses, and metrics without modifying the main training workflow.
 

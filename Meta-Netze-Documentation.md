@@ -10,12 +10,10 @@ This wiki explains how to install the project, configure experiments, extend its
 
 ## Contents
 
-1. [Installation](https://github.com/Jorcont/thesis/wiki/Installation)
+1. [Installation and Setup](https://github.com/Jorcont/thesis/wiki/Installation)
    - Requirements
    - Conda environment and dependencies
    - PyTorch and CUDA setup
-
-2. [Getting Started](https://github.com/Jorcont/thesis/wiki/Getting-Started)
    - Repository structure
    - Required datasets and paths
    - Running a first experiment

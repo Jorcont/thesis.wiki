@@ -1,12 +1,3 @@
-<html><head></head><body><p><br></p><h1><span>Installation and Setup</span></h1><p><span>This page covers everything needed before running your first experiment, including setting up the software environment, installing dependencies, preparing the PV datasets, and verifying the installation.</span></p><div><hr></div><h2><span>1. Requirements</span></h2><p><span>Before installing the project, ensure that your system meets the following requirements.</span></p><h3><span>Software Requirements</span></h3>
-Component | Requirement
--- | --
-Python | See environment.yml for the exact version
-PyTorch | Version specified in the environment files
-CUDA | Required for GPU acceleration
-Conda | Recommended for environment management
-SLURM | Optional, for cluster execution and parallel tuning
-
 </body></html># Installation and Setup
 
 This page covers everything needed before running your first experiment, including setting up the software environment, installing dependencies, preparing the PV datasets, and verifying the installation.

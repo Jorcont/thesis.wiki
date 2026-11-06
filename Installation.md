@@ -1,4 +1,4 @@
-<html><head></head><body><p><br></p><h1><span>Installation and Setup</span></h1><p><span>This page covers everything needed before running your first experiment, including setting up the software environment, installing dependencies, preparing the PV datasets, and verifying the installation.</span></p><div><hr></div><h2><span>1. Requirements</span></h2><p><span>Before installing the project, ensure that your </span>
+<html><head></head><body><p><br></p><h1><span>Installation and Setup</span></h1><p><span>This page covers everything needed before running your first experiment, including setting up the software environment, installing dependencies, preparing the PV datasets, and verifying the installation.</span></p><div><hr></div><h2><span>
 
 </body></html># Installation and Setup
 

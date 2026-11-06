@@ -23,7 +23,7 @@ Before installing the project, ensure that your system meets the following requi
 |---|---|
 | Python | See `environment.yml` for the exact version |
 | PyTorch | Version specified in the environment files |
-| CUDA | Required for GPU acceleration |
+| CUDA | Required for GPU acceleration (NVIDIA) |
 | Conda | Recommended for environment management |
 | SLURM | Optional, for cluster execution and parallel tuning |
 
@@ -75,9 +75,6 @@ Navigate to the project directory:
 ```bash
 cd thesis
 ```
-
-> [!NOTE]
-> If your local repository directory is named `meta-energy`, navigate to that directory instead.
 
 ### Step 2: Create the Conda Environment
 
@@ -132,7 +129,7 @@ If Conda is unavailable or you prefer to use an existing Python installation, th
 ### Step 1: Create a Virtual Environment
 
 ```bash
-python -m venv .venv
+python -m venv meta-netze
 ```
 
 ### Step 2: Activate the Environment
@@ -140,7 +137,7 @@ python -m venv .venv
 On Linux or macOS:
 
 ```bash
-source .venv/bin/activate
+source meta-netze/bin/activate
 ```
 
 ### Step 3: Install Dependencies
@@ -237,7 +234,7 @@ Before running an experiment, ensure that:
 > [!IMPORTANT]
 > Missing columns or incompatible column names can cause dataset initialization to fail.
 >
-> Compare the columns in your Parquet files against `FEATURE_COLS` in `PVTimeSeriesDatasetV2.py`.
+> Compare the columns in your Parquet files against `FEATURE_COLS` in `PVTimeSeriesDatasetV2.py` and the ones in the .yaml file.
 
 ---
 
@@ -316,7 +313,7 @@ For example, a smoke-test configuration may use:
 
 ```yaml
 meta_training_iter: 2
-
+device: "cpu"
 trainer_config:
   limit_train_batches: 5
   limit_val_batches: 5

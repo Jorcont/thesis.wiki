@@ -6,7 +6,7 @@ Welcome to the documentation for the research code accompanying the master's the
 
 The project investigates gradient-based meta-learning for adapting photovoltaic (PV) power forecasting models to new sites using limited local data.
 
-This wiki explains how to install the project, configure experiments, extend its components, and run experiments locally or on a SLURM cluster.
+This wiki explains how to install the project, configure experiments, extend its components, and run experiments locally or on a Linux cluster with the SLURM job scheduler.
 
 ## Contents
 

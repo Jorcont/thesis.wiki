@@ -1,4 +1,4 @@
-# Meta-Netze Documentation
+# Code Documentation
 
 Welcome to the documentation for the research code accompanying the master's thesis:
 
